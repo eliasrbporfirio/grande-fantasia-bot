@@ -42,6 +42,13 @@ class DB:
             qty INTEGER NOT NULL,
             PRIMARY KEY (user_id, item_id)
         );
+        CREATE TABLE IF NOT EXISTS char_slots (
+            user_id INTEGER NOT NULL,
+            slot INTEGER NOT NULL,
+            data TEXT NOT NULL,
+            inventory TEXT NOT NULL,
+            PRIMARY KEY (user_id, slot)
+        );
         CREATE TABLE IF NOT EXISTS parties (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             code TEXT UNIQUE NOT NULL,
@@ -53,6 +60,9 @@ class DB:
             joined_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
         """)
+        cols = [r[1] for r in c.execute("PRAGMA table_info(players)")]
+        if "slot" not in cols:   # older saves: the existing hero becomes slot 1
+            c.execute("ALTER TABLE players ADD COLUMN slot INTEGER NOT NULL DEFAULT 1")
         c.commit()
 
     # ---------- players ----------
@@ -64,11 +74,67 @@ class DB:
         p["cleared"] = json.loads(p["cleared"])
         return p
 
-    def create_player(self, uid, chat_id, username, name, cls, hp, mp, weapon, armor):
+    def create_player(self, uid, chat_id, username, name, cls, hp, mp, weapon, armor, slot=1):
         with _lock:
             self.conn.execute(
-                "INSERT INTO players (user_id, chat_id, username, name, cls, hp, mp, weapon, armor) "
-                "VALUES (?,?,?,?,?,?,?,?,?)", (uid, chat_id, username, name, cls, hp, mp, weapon, armor))
+                "INSERT INTO players (user_id, chat_id, username, name, cls, hp, mp, weapon, armor, slot) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?)", (uid, chat_id, username, name, cls, hp, mp, weapon, armor, slot))
+            self.conn.commit()
+
+    # ---------- character slots (up to 3 heroes per Telegram account) ----------
+    # The hero being played lives in `players` (+ `inventory`); the others are stored in `char_slots`.
+    def stored_slots(self, uid):
+        out = {}
+        for r in self.conn.execute("SELECT slot, data FROM char_slots WHERE user_id=?", (uid,)):
+            out[r["slot"]] = json.loads(r["data"])
+        return out
+
+    def all_slots(self, uid):
+        """{slot: {"name","cls","level","active"}} for the hero being played and the stored ones."""
+        slots = {s: {**d, "active": False} for s, d in self.stored_slots(uid).items()}
+        r = self.conn.execute("SELECT * FROM players WHERE user_id=?", (uid,)).fetchone()
+        if r:
+            slots[r["slot"]] = {**dict(r), "active": True}
+        return slots
+
+    def stash_active(self, uid):
+        """Put the hero being played away into its slot (keeps level, items, gil, everything)."""
+        r = self.conn.execute("SELECT * FROM players WHERE user_id=?", (uid,)).fetchone()
+        if not r:
+            return None
+        row = dict(r)
+        inv = self.inventory(uid)
+        with _lock:
+            self.conn.execute("INSERT OR REPLACE INTO char_slots (user_id, slot, data, inventory) VALUES (?,?,?,?)",
+                              (uid, row["slot"], json.dumps(row), json.dumps(inv)))
+            self.conn.execute("DELETE FROM players WHERE user_id=?", (uid,))
+            self.conn.execute("DELETE FROM inventory WHERE user_id=?", (uid,))
+            self.conn.commit()
+        return row["slot"]
+
+    def activate_slot(self, uid, slot):
+        """Make a stored hero the one being played (the current one must be stashed first)."""
+        r = self.conn.execute("SELECT data, inventory FROM char_slots WHERE user_id=? AND slot=?",
+                              (uid, slot)).fetchone()
+        if not r:
+            return False
+        row, inv = json.loads(r["data"]), json.loads(r["inventory"])
+        row["user_id"], row["slot"] = uid, slot
+        cols = [c[1] for c in self.conn.execute("PRAGMA table_info(players)")]
+        row = {k: v for k, v in row.items() if k in cols}
+        with _lock:
+            self.conn.execute(f"INSERT INTO players ({','.join(row)}) VALUES ({','.join('?' * len(row))})",
+                              list(row.values()))
+            for item, n in inv.items():
+                self.conn.execute("INSERT INTO inventory (user_id, item_id, qty) VALUES (?,?,?)", (uid, item, n))
+            self.conn.execute("DELETE FROM char_slots WHERE user_id=? AND slot=?", (uid, slot))
+            self.conn.commit()
+        return True
+
+    def delete_active(self, uid):
+        with _lock:
+            self.conn.execute("DELETE FROM players WHERE user_id=?", (uid,))
+            self.conn.execute("DELETE FROM inventory WHERE user_id=?", (uid,))
             self.conn.commit()
 
     def save_player(self, p):
@@ -81,7 +147,12 @@ class DB:
             self.conn.commit()
 
     def name_taken(self, name):
-        return self.conn.execute("SELECT 1 FROM players WHERE lower(name)=lower(?)", (name,)).fetchone() is not None
+        if self.conn.execute("SELECT 1 FROM players WHERE lower(name)=lower(?)", (name,)).fetchone():
+            return True
+        for r in self.conn.execute("SELECT data FROM char_slots"):
+            if json.loads(r["data"]).get("name", "").lower() == name.lower():
+                return True
+        return False
 
     def top_players(self, n=10):
         return [dict(r) for r in self.conn.execute(

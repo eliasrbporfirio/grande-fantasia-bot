@@ -55,10 +55,8 @@ def gain_xp(p, amount):
         old = stats(p)
         p["level"] += 1
         new = stats(p)
-        # level up grants the HP/MP growth
-        if p["hp"] > 0:
-            p["hp"] += new["max_hp"] - old["max_hp"]
-        p["mp"] += new["max_mp"] - old["max_mp"]
+        # level up fully restores HP and MP
+        p["hp"], p["mp"] = new["max_hp"], new["max_mp"]
         ups.append(p["level"])
     return ups
 

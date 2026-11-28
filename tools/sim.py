@@ -49,7 +49,7 @@ def fight(players, enemies, inv, hp_scale=1, atk_scale=1):
 def dungeon(did, cls_list, lvl, potions=6, trials=200):
     d=DUNGEONS[did]; ti=TOWN_ORDER.index(d['town'])
     n=len(cls_list); solo=n==1
-    hs=(SOLO_DUNGEON_MULT if solo else 1+PARTY_HP_PER_EXTRA*(n-1)); as_=SOLO_DUNGEON_MULT if solo else 1
+    hs=(SOLO_DUNGEON_MULT if solo else 1+PARTY_HP_PER_EXTRA*(n-1))*DUNGEON_HP_MULT; as_=(SOLO_DUNGEON_MULT if solo else 1)*DUNGEON_ATK_MULT
     wins=0; rounds=[]
     for t in range(trials):
         inv=Inv(); ps=[mk(i+1,c,lvl,ti) for i,c in enumerate(cls_list)]
