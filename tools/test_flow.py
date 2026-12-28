@@ -1,5 +1,5 @@
 import asyncio, sys, random
-sys.path.insert(0,'/home/claude/ff4bot/tools')
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from fake_tg import *
 import bot
 from game.data import *

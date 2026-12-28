@@ -1,8 +1,8 @@
 """Drive bot.py handlers with fake Telegram objects (no network)."""
 import asyncio, os, sys, re, random
 sys.path.insert(0, '' + __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__))) + '')
-os.environ['DB_PATH'] = '/tmp/ff4test.db'
-if os.path.exists('/tmp/ff4test.db'): os.remove('/tmp/ff4test.db')
+import tempfile
+os.environ['DB_PATH'] = os.path.join(tempfile.mkdtemp(), 'test.db')  # throwaway database
 import bot
 from telegram.error import BadRequest
 
