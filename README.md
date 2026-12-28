@@ -1,57 +1,58 @@
-# ⚔️ Grande Fantasia — Telegram RPG bot
+# Grande Fantasia
 
-A turn-based RPG played through buttons in a private chat with the bot. It has classes, towns, hunting, shops, inns, parties and 5 dungeons with bosses.
+A multiplayer turn-based RPG played inside Telegram, written in Python. Players create a hero, travel between towns, hunt monsters and clear dungeons alone or in a party of up to five. The game text is in Brazilian Portuguese.
 
-## How to run it on Windows (with VS Code)
+## Features
 
-1. **Unzip** `grande-fantasia-bot.zip`, for example into `Documents`.
-2. In **VS Code**, go to **File → Open Folder…** and choose the `grande-fantasia-bot` folder.
-3. **Paste your token:** open the `.env` file and replace `PASTE_YOUR_TOKEN_HERE` with the token from @BotFather. Leave out spaces and quotes:
-   ```
-   BOT_TOKEN=7123456789:AAH...your-token...
-   ```
-   Then save the file (Ctrl+S).
-4. **Open the terminal** in VS Code with **Terminal → New Terminal** (or Ctrl+').
-5. **Install the libraries** (you only need to do this once):
-   ```
-   py -m pip install -r requirements.txt
-   ```
-6. **Start the bot:**
-   ```
-   py bot.py
-   ```
-   When you see `Grande Fantasia bot running`, it's working. Open your bot in Telegram and send `/start`.
-7. **To stop it**, press **Ctrl+C** in the terminal. The bot only answers while this window is running.
+- 10 classes with abilities that unlock by level, 11 towns, 57 monsters and 5 dungeons with bosses
+- Solo and party battles: a party member who takes too long defends automatically
+- Three character slots per player, with progress saved in SQLite
+- Optional pictures for towns, monsters and dungeons. Without them the bot uses text only
+- A flow test that plays the game through a fake Telegram client, with no network or token
 
-You can also double-click `start_bot.bat` to run it without VS Code.
+## Run it
 
-### Common problems
-| Message | Fix |
-|---|---|
-| `'py' is not recognized` | Use `python` instead of `py`. If that fails too, reinstall Python and tick **"Add python.exe to PATH"** |
-| `BOT_TOKEN not found` | The token in `.env` wasn't saved, or the line still says `PASTE_YOUR_TOKEN_HERE` |
-| `InvalidToken` / `Unauthorized` | The token was copied wrong. Copy it again from @BotFather (`/mybots` → your bot → API Token) |
-| `Conflict: terminated by other getUpdates` | The bot is already running in another window. Close that one |
+You need Python 3.13 and a bot token from [@BotFather](https://t.me/BotFather).
 
-### Keep your token secret
-Anyone with the token controls your bot. Don't post it or share the `.env` file. If it leaks, get a new token from @BotFather with `/revoke`.
-
-### Optional: command menu in Telegram
-In @BotFather, send `/setcommands`, pick your bot, and paste:
 ```
-start - Create your hero
-menu - Open the game menu
-join - Join a party with a code
-p - Message your party
-help - How to play
+python -m pip install -r requirements.txt
 ```
 
-## What's in the game
-* **10 classes:** Dark Knight, Paladin, Dragoon, Monk, Ninja, White Mage, Black Mage, Summoner, Bard and Sage. Abilities unlock as you level up.
-* **11 towns,** each with an inn, a shop and a hunting zone. Inn prices: Baron 50 · Kaipo 50 · Fabul 100 · Mysidia 200 · Troia 400 · Mythril 500 · Agart 50 · Dwarven Castle 600 · Cave of Eblan 700 · Tomra 300 · Feymarch 1200 gil.
-* **5 dungeons:** Mist Cave, Antlion's Den, Mt. Ordeals, Tower of Zot and Sealed Cave. Each has several floors and then a boss. Going solo is harder (+25% monster HP and attack, +20% XP).
-* **Parties of up to 5:** create a party and share the code. Friends join with `/join CODE`, and `/p` sends a message to the whole party.
+Copy `.env.example` to `.env`, paste your token after `BOT_TOKEN=`, and start the bot:
 
-## Changing the game
-All the content is in `game/data.py`: prices, monsters, items, classes, and the difficulty settings at the bottom of the file. Save the file, stop the bot (Ctrl+C) and start it again.
-Player progress is saved in `grandefantasia.db`. Delete that file to reset everything.
+```
+python bot.py
+```
+
+Open your bot in Telegram and send `/start`. On Windows you can also double-click `start_bot.bat`.
+
+Never commit `.env`: anyone with the token controls the bot. If it leaks, revoke it in @BotFather.
+
+## Test it
+
+```
+python tools/test_flow.py
+```
+
+It creates three characters, shops, hunts, forms a party and enters a dungeon. The last line should be `ALL OK`. `tools/sim.py` simulates battles to help balance the difficulty.
+
+## Project structure
+
+| Path | What it does |
+| --- | --- |
+| `bot.py` | Telegram handlers, menus, pictures and battle screens |
+| `game/data.py` | Classes, items, monsters, towns, dungeons and difficulty settings |
+| `game/combat.py` | Turn-based battle engine |
+| `game/player.py` | Stats and levels |
+| `game/db.py` | SQLite storage |
+| `tools/` | Flow test, fake Telegram client and balance simulator |
+
+## How it was built
+
+This is a personal learning project by Elias Porfirio, built with AI-assisted development. Claude wrote most of the code. Elias defined the game rules, wrote the prompts, edited content, tested the builds in Telegram, reported bugs and adjusted the balance.
+
+Version 0.1.0 and 0.2.0 were imported from saved copies made before the project used Git. Their commits keep the original file dates. See [CHANGELOG.md](CHANGELOG.md).
+
+## Credits
+
+The game is inspired by classic Japanese RPGs. Some names come from Final Fantasy IV, which belongs to Square Enix. This is a non-commercial study project with no connection to Square Enix, and no game art is included here.
