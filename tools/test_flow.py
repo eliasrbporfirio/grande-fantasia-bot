@@ -63,7 +63,7 @@ async def main():
     # menus
     for d in ['m:status','m:inv','m:item:potion','m:shop','m:shopitem:potion','m:buy:potion:5','m:inn','m:inn:ok','m:travel','m:travel:areal','m:rank','m:dungeons','m:dg:mist_cave','m:dg:sealed_cave','m:party','m:main']:
         q=await click(A,d)
-    print('after menus potion qty', bot.db.qty(A,'potion'), 'gold', bot.db.get_player(A)['gold'], 'ans', LAST_ANS.get(A))
+    print('after menus potion qty', bot.db.qty(A,'potion'), 'gil', bot.db.get_player(A)['gil'], 'ans', LAST_ANS.get(A))
     # hunting loop solo
     results={}
     for i in range(25):
@@ -72,11 +72,11 @@ async def main():
         await click(A,'m:hunt')
         st=await autobattle([A])
         results[st]=results.get(st,0)+1
-    p=bot.db.get_player(A); print('hunts',results,'Bruno lvl',p['level'],'gold',p['gold'],'kills',p['kills'],'inv',bot.db.inventory(A))
+    p=bot.db.get_player(A); print('hunts',results,'Bruno lvl',p['level'],'gil',p['gil'],'kills',p['kills'],'inv',bot.db.inventory(A))
     print('--- last hunt message ---\n', last_msg(A).text[-500:])
     # equip & sell
     await click(A,'m:shop'); await click(A,'m:buy:bronze_armor:1'); await click(A,'m:equip:bronze_armor'); print('armor now', bot.db.get_player(A)['armor'], bot.db.inventory(A))
-    await click(A,'m:sell:iron_armor'); print('after sell gold', bot.db.get_player(A)['gold'])
+    await click(A,'m:sell:iron_armor'); print('after sell gil', bot.db.get_player(A)['gil'])
     await click(A,'m:equip:iron_armor'); print('equip missing ans:', LAST_ANS[A])
     # level others
     for uid in (Bp,C):

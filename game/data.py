@@ -216,7 +216,7 @@ ITEMS = {
     "ragnarok": {"name": "Ragnarok", "type": "weapon", "cat": "dark_sword", "atk": 70, "price": 60000},
     # Swords (Paladin)
     "legend_sword": {"name": "Espada Lendária", "type": "weapon", "cat": "sword", "atk": 5, "price": 200},
-    "silver_sword": {"name": "Espada de Prata", "type": "weapon", "cat": "sword", "atk": 16, "price": 3000},
+    "mythril_sword": {"name": "Espada de Mythril", "type": "weapon", "cat": "sword", "atk": 16, "price": 3000},
     "flame_sword": {"name": "Espada Flamejante", "type": "weapon", "cat": "sword", "atk": 26, "price": 9000,
                     "element": "fire"},
     "defender": {"name": "Defender", "type": "weapon", "cat": "sword", "atk": 40, "def": 6, "price": 22000},
@@ -247,7 +247,7 @@ ITEMS = {
     # Staves (White Mage / Sage)
     "staff": {"name": "Cajado", "type": "weapon", "cat": "staff", "atk": 3, "mag": 2, "price": 160},
     "healing_staff": {"name": "Cajado Curativo", "type": "weapon", "cat": "staff", "atk": 6, "mag": 6, "price": 480},
-    "silver_staff": {"name": "Cajado de Prata", "type": "weapon", "cat": "staff", "atk": 10, "mag": 12, "price": 4000},
+    "mythril_staff": {"name": "Cajado de Mythril", "type": "weapon", "cat": "staff", "atk": 10, "mag": 12, "price": 4000},
     "power_staff": {"name": "Cajado do Poder", "type": "weapon", "cat": "staff", "atk": 18, "mag": 20, "price": 15000},
     "sage_staff": {"name": "Cajado do Sábio", "type": "weapon", "cat": "staff", "atk": 24, "mag": 32, "price": 40000},
     "rod": {"name": "Cetro", "type": "weapon", "cat": "rod", "atk": 2, "mag": 3, "price": 100},
@@ -292,7 +292,7 @@ ITEMS = {
     "power_sash": {"name": "Faixa Poderosa", "type": "armor", "cat": "light", "def": 30, "atk": 10, "price": 42000},
     "bronze_armor": {"name": "Armadura de Bronze", "type": "armor", "cat": "heavy", "def": 3, "price": 70},
     "iron_armor": {"name": "Armadura de Ferro", "type": "armor", "cat": "heavy", "def": 4, "price": 150},
-    "silver_armor": {"name": "Armadura de Prata", "type": "armor", "cat": "heavy", "def": 12, "price": 3500},
+    "mythril_armor": {"name": "Armadura de Mythril", "type": "armor", "cat": "heavy", "def": 12, "price": 3500},
     "flame_mail": {"name": "Armadura de Fogo", "type": "armor", "cat": "heavy", "def": 20, "mdef": 6, "price": 10000},
     "ice_armor": {"name": "Armadura de Gelo", "type": "armor", "cat": "heavy", "def": 24, "mdef": 8, "price": 15000},
     "dragon_mail": {"name": "Armadura de Dragão", "type": "armor", "cat": "heavy", "def": 34, "mdef": 12,
@@ -303,15 +303,15 @@ ITEMS = {
 
 # --------------------------------------------------------------------------
 # MONSTERS
-# lvl drives the base stats; hp/atk/def/mag/xp/gold multiply them.
+# lvl drives the base stats; hp/atk/def/mag/xp/gil multiply them.
 # weak: elements that deal double damage. undead: healing hurts it.
 # specials: {"name", "power", "target": one|all|heal_ally, "element", "chance", "ramp"}
 # drops: [(item_id, chance)]
 # --------------------------------------------------------------------------
-def M(name, lvl, hp=1.0, atk=1.0, df=1.0, mag=1.0, xp=1.0, gold=1.0, weak=(), undead=False,
+def M(name, lvl, hp=1.0, atk=1.0, df=1.0, mag=1.0, xp=1.0, gil=1.0, weak=(), undead=False,
       specials=(), drops=(), boss=False, agi=None):
     return {"name": name, "lvl": lvl, "hp_m": hp, "atk_m": atk, "def_m": df, "mag_m": mag,
-            "xp_m": xp, "gold_m": gold, "weak": list(weak), "undead": undead, "specials": list(specials),
+            "xp_m": xp, "gil_m": gil, "weak": list(weak), "undead": undead, "specials": list(specials),
             "drops": list(drops), "boss": boss, "agi": agi}
 
 MONSTERS = {
@@ -322,7 +322,7 @@ MONSTERS = {
     "larva": M("Larva", 1, hp=0.8, atk=0.8, weak=["fire"]),
     "imp": M("Demonio Inferior", 3, specials=[{"name": "Fogo", "power": 12, "target": "one", "element": "fire", "chance": 0.2}]),
     # Mist Cave
-    "mist_dragon": M("Dragão da Névoa", 5, hp=2.6, atk=0.95, df=1.1, mag=1.1, xp=8, gold=8, boss=True, weak=["fire"],
+    "mist_dragon": M("Dragão da Névoa", 5, hp=2.6, atk=0.95, df=1.1, mag=1.1, xp=8, gil=8, boss=True, weak=["fire"],
                      specials=[{"name": "Névoa Fria", "power": 22, "target": "all", "element": "ice",
                                 "chance": 0.35}],
                      drops=[("hi_potion", 1.0), ("phoenix_feather", 0.6)]),
@@ -337,7 +337,7 @@ MONSTERS = {
     "tiny_mage": M("Pequeno Mago", 7, hp=0.8, atk=0.6,
                    specials=[{"name": "Nevasca", "power": 22, "target": "one", "element": "ice",
                               "chance": 0.5}]),
-    "antlion": M("Formiga-Leão", 10, hp=2.8, atk=1.0, df=1.2, xp=8, gold=8, boss=True, weak=["ice"],
+    "antlion": M("Formiga-Leão", 10, hp=2.8, atk=1.0, df=1.2, xp=8, gil=8, boss=True, weak=["ice"],
                  specials=[{"name": "Tempestade de Areia", "power": 30, "target": "all", "element": "earth",
                             "chance": 0.3}],
                  drops=[("bomb_fragment", 1.0), ("wind_spear", 0.15), ("ice_claw", 0.15)]),
@@ -362,12 +362,12 @@ MONSTERS = {
     "soul": M("Alma sombria", 16, hp=0.8, undead=True, weak=["fire", "holy"],
               specials=[{"name": "Nevasca", "power": 34, "target": "one", "element": "ice", "chance": 0.4}]),
     "skull": M("Zé Caveira", 17, hp=1.1, atk=1.2, undead=True, weak=["fire", "holy"]),
-    "corpse_king": M("Rei Cadáver", 18, hp=3.0, atk=1.0, df=1.1, mag=1.1, xp=8, gold=8, boss=True, undead=True,
+    "corpse_king": M("Rei Cadáver", 18, hp=3.0, atk=1.0, df=1.1, mag=1.1, xp=8, gil=8, boss=True, undead=True,
                       weak=["fire", "holy"],
                       specials=[{"name": "Tempestade de Gelo", "power": 60, "target": "one", "element": "ice",
                                  "chance": 0.35},
                                 {"name": "Boquinha de cemitério", "power": 36, "target": "all", "chance": 0.2}],
-                      drops=[("hi_potion", 1.0), ("silver_armor", 0.25), ("gaia_gear", 0.25)]),
+                      drops=[("hi_potion", 1.0), ("mythril_armor", 0.25), ("gaia_gear", 0.25)]),
     # Silvânia region
     "treant": M("Barbárvore", 18, hp=1.4, weak=["fire"]),
     "alligator": M("Crocodilo", 18, hp=1.3, atk=1.2, weak=["lightning"]),
@@ -384,18 +384,18 @@ MONSTERS = {
     "marionette": M("Marionete", 24, hp=0.9, atk=1.1),
     "puppeteer": M("Manipulador", 25, hp=1.0, specials=[{"name": "Fogaréu", "power": 60, "target": "one",
                                                        "element": "fire", "chance": 0.4}]),
-    "sister_iris": M("Irmã Íris", 25, hp=1.0, atk=0.6, mag=0.9, xp=4, gold=4, boss=True,
+    "sister_iris": M("Irmã Íris", 25, hp=1.0, atk=0.6, mag=0.9, xp=4, gil=4, boss=True,
                specials=[{"name": "Fogaréu", "power": 50, "target": "one", "element": "fire", "chance": 0.4}],
                drops=[("ether", 1.0)]),
-    "sister_flora": M("Irmã Flora", 25, hp=1.2, atk=0.7, xp=4, gold=4, boss=True,
+    "sister_flora": M("Irmã Flora", 25, hp=1.2, atk=0.7, xp=4, gil=4, boss=True,
                specials=[{"name": "Ataque Triplo", "power": 55, "target": "all", "chance": 0.2}],
                drops=[("x_potion", 0.5), ("power_staff", 0.15)]),
-    "sister_luna": M("Irmã Luna", 25, hp=0.9, atk=0.6, mag=0.9, xp=4, gold=4, boss=True,
+    "sister_luna": M("Irmã Luna", 25, hp=0.9, atk=0.6, mag=0.9, xp=4, gil=4, boss=True,
                specials=[{"name": "Cura", "power": 160, "target": "heal_ally", "chance": 0.35},
                          {"name": "Mega Trovão", "power": 50, "target": "one", "element": "lightning",
                           "chance": 0.3}],
                drops=[("thunder_rod", 0.2), ("ninja_gear", 0.1)]),
-    # Argenta region
+    # Mythril region
     "chimera": M("Quimera", 24, hp=1.3, atk=1.2, specials=[{"name": "Fogaréu", "power": 60, "target": "all",
                                                             "element": "fire", "chance": 0.2}], weak=["ice"]),
     "medusa": M("Medusa", 23, hp=1.0, specials=[{"name": "Olhar Petrificante", "power": 55, "target": "one", "chance": 0.3}]),
@@ -409,13 +409,13 @@ MONSTERS = {
     "ghost_knight": M("Cavaleiro Fantasma", 34, hp=1.3, atk=1.3, undead=True, weak=["holy", "fire"]),
     # Pedraluz / Sealed Cave
     "trap_door": M("Porta Armadilha", 37, hp=1.2, atk=1.3, df=1.4, drops=[("ether", 0.1)]),
-    "mimic": M("Mimico", 38, hp=1.4, atk=1.4, gold=3, drops=[("x_potion", 0.15)]),
+    "mimic": M("Mimico", 38, hp=1.4, atk=1.4, gil=3, drops=[("x_potion", 0.15)]),
     "dark_grenade": M("Granada Sombria", 38, hp=1.0, weak=["ice"],
                       specials=[{"name": "Explodir", "power": 110, "target": "one", "element": "fire",
                                  "chance": 0.2}]),
     "evil_mask": M("Máscara Maligna", 39, hp=1.1, specials=[{"name": "Olhar Maldito", "power": 90, "target": "one",
                                                        "chance": 0.3}]),
-    "demon_wall": M("Muralha Demoníaca", 41, hp=3.4, atk=1.0, df=1.3, mag=1.0, xp=8, gold=8, boss=True,
+    "demon_wall": M("Muralha Demoníaca", 41, hp=3.4, atk=1.0, df=1.3, mag=1.0, xp=8, gil=8, boss=True,
                     specials=[{"name": "Esmagamento", "power": 60, "target": "all", "chance": 0.4, "ramp": 12}],
                     drops=[("elixir", 1.0), ("dragon_mail", 0.25), ("murasame", 0.15),
                            ("stardust_rod", 0.15), ("gungnir", 0.15)]),
@@ -426,7 +426,7 @@ MONSTERS = {
     "blue_dragon": M("Dragão Azul", 45, hp=1.6, atk=1.4, weak=["fire"],
                      specials=[{"name": "Bafo de Raio", "power": 120, "target": "all",
                                 "element": "lightning", "chance": 0.2}]),
-    "behemoth": M("Behemoth", 48, hp=2.0, atk=1.6, xp=1.5, gold=1.5, drops=[("elixir", 0.03)]),
+    "behemoth": M("Behemoth", 48, hp=2.0, atk=1.6, xp=1.5, gil=1.5, drops=[("elixir", 0.03)]),
     "swamp_maw": M("Boca do Pântano", 46, hp=1.5, specials=[{"name": "Mau Hálito", "power": 100, "target": "all",
                                                    "chance": 0.25}], weak=["fire"],
                  drops=[("dry_ether", 0.05)]),
@@ -455,7 +455,7 @@ TOWNS = {
                                                               "gargoyle"]}},
     "arcania": {"name": "Arcânia", "inn": 150, "min_level": 12,
                 "shop": ["potion", "hi_potion", "phoenix_feather", "tent", "cottage", "shadow_blade",
-                         "silver_sword", "wind_spear", "silver_staff", "silver_armor", "gaia_gear"],
+                         "mythril_sword", "wind_spear", "mythril_staff", "mythril_armor", "gaia_gear"],
                 "hunt": {"name": "Costa de Arcânia", "monsters": ["cockatrice", "mad_ogre", "lilith", "zombie"]},
                 "dungeon": "mt_trials"},
     "silvania": {"name": "Silvânia", "inn": 250, "min_level": 17,
@@ -463,10 +463,10 @@ TOWNS = {
                        "blitz_whip"],
               "hunt": {"name": "Floresta de Silvânia", "monsters": ["treant", "alligator", "hydra"]},
               "dungeon": "storm_tower"},
-    "argenta": {"name": "Argenta", "inn": 350, "min_level": 21,
+    "mythril": {"name": "Mythril", "inn": 350, "min_level": 21,
                 "shop": ["hi_potion", "phoenix_feather", "cottage", "ether", "flame_sword", "flame_lance",
                          "thunder_claw", "kikuichimonji", "flame_mail"],
-                "hunt": {"name": "Cordilheira de Argenta", "monsters": ["chimera", "medusa", "black_knight"]}},
+                "hunt": {"name": "Cordilheira de Mythril", "monsters": ["chimera", "medusa", "black_knight"]}},
     "fornalha": {"name": "Fornalha", "inn": 50, "min_level": 24,
               "shop": ["hi_potion", "phoenix_feather", "cottage", "ether", "ice_armor", "power_staff",
                        "sage_surplice", "apollo_harp"],
@@ -520,4 +520,4 @@ PARTY_MAX = 5                 # max party size
 ROUND_TIMEOUT = 60            # seconds before an AFK party member auto-defends
 MONSTER_DAMAGE_MULT = 1.0     # monster damage multiplier (1.0 = full damage, 0.6 = 60%)
 MONSTER_HP_MULT = 1.3         # monster HP multiplier (1.0 = normal HP)
-DEATH_GOLD_LOSS = 0.10         # lose 10% gold on a party wipe
+DEATH_GIL_LOSS = 0.10         # lose 10% gil on a party wipe

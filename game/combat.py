@@ -27,7 +27,7 @@ def make_enemy(mid, hp_scale=1.0, atk_scale=1.0):
         "mdef": 2 + 0.8 * L,
         "agi": m["agi"] or (5 + L),
         "xp": int((3 + 3 * L ** 1.4) * m["xp_m"]),
-        "gold": int((3 + 3 * L) * m["gold_m"]),
+        "gil": int((3 + 3 * L) * m["gil_m"]),
         "weak": m["weak"], "undead": m["undead"], "specials": m["specials"], "drops": m["drops"],
         "boss": m["boss"],
     }
@@ -410,10 +410,10 @@ class Battle:
     def rewards(self):
         beaten = self.fallen + self.enemies
         xp = sum(e["xp"] for e in beaten)
-        gold = sum(e["gold"] for e in beaten)
+        gil = sum(e["gil"] for e in beaten)
         drops = []
         for e in beaten:
             for item, ch in e["drops"]:
                 if random.random() < ch:
                     drops.append(item)
-        return xp, gold, drops
+        return xp, gil, drops

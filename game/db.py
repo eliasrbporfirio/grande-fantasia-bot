@@ -28,7 +28,7 @@ class DB:
             xp INTEGER NOT NULL DEFAULT 0,
             hp INTEGER NOT NULL,
             mp INTEGER NOT NULL,
-            gold INTEGER NOT NULL DEFAULT 200,
+            gil INTEGER NOT NULL DEFAULT 200,
             town TEXT NOT NULL DEFAULT 'valdoria',
             weapon TEXT,
             armor TEXT,
@@ -98,7 +98,7 @@ class DB:
         return slots
 
     def stash_active(self, uid):
-        """Put the hero being played away into its slot (keeps level, items, gold, everything)."""
+        """Put the hero being played away into its slot (keeps level, items, gil, everything)."""
         r = self.conn.execute("SELECT * FROM players WHERE user_id=?", (uid,)).fetchone()
         if not r:
             return None
@@ -140,9 +140,9 @@ class DB:
     def save_player(self, p):
         with _lock:
             self.conn.execute(
-                "UPDATE players SET chat_id=?, username=?, level=?, xp=?, hp=?, mp=?, gold=?, town=?, weapon=?, "
+                "UPDATE players SET chat_id=?, username=?, level=?, xp=?, hp=?, mp=?, gil=?, town=?, weapon=?, "
                 "armor=?, cleared=?, kills=? WHERE user_id=?",
-                (p["chat_id"], p.get("username"), p["level"], p["xp"], p["hp"], p["mp"], p["gold"], p["town"],
+                (p["chat_id"], p.get("username"), p["level"], p["xp"], p["hp"], p["mp"], p["gil"], p["town"],
                  p["weapon"], p["armor"], json.dumps(p["cleared"]), p["kills"], p["user_id"]))
             self.conn.commit()
 

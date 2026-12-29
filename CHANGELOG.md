@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - 2026-12-29
+
+- Mythril (town and equipment) and the gil currency keep their names, so the 0.4.0 rename of both was undone
+
 ## 0.4.0 - 2026-12-29
 
 - Original names for towns, dungeons, bosses, items and abilities, in the game text and in the code
