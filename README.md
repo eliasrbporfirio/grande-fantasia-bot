@@ -55,4 +55,4 @@ Version 0.1.0 and 0.2.0 were imported from saved copies made before the project 
 
 ## Credits
 
-The game is inspired by classic Japanese RPGs. Some names come from Final Fantasy IV, which belongs to Square Enix. This is a non-commercial study project with no connection to Square Enix, and no game art is included here.
+The game is inspired by classic Japanese RPGs. Versions before 0.4.0 used placeholder names from Final Fantasy IV, which belongs to Square Enix. They were replaced with original names in 0.4.0. This is a non-commercial study project, and no game art is included here.

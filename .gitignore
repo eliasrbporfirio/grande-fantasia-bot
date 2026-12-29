@@ -11,3 +11,6 @@ __pycache__/
 
 # game art stays local
 images/
+
+# one-off local files
+local/

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-12-29
+
+- Original names for towns, dungeons, bosses, items and abilities, in the game text and in the code
+- The currency is now "moedas" (`gold` in the database), so saves from earlier versions need converting
+- The welcome screen shows the game's name
+
 ## 0.3.0 - 2026-12-28
 
 - Flow test runs from any folder, and on every push through GitHub Actions
