@@ -54,16 +54,16 @@ async def main():
     random.seed(3)
     A,Bp,C = 1001,1002,1003
     # create characters
-    for uid,name,cls in [(A,'Cecil','dark_knight'),(Bp,'Rosa','white_mage'),(C,'Edward','bard')]:
+    for uid,name,cls in [(A,'Bruno','dark_knight'),(Bp,'Clara','white_mage'),(C,'Tomas','bard')]:
         await text(uid,'/start'); await text(uid,name)
         await click(uid,f'c:view:{cls}'); await click(uid,'c:list:x'); await click(uid,f'c:view:{cls}'); await click(uid,f'c:ok:{cls}')
         assert bot.db.get_player(uid)['cls']==cls
     print('created:', [bot.db.get_player(u)['name'] for u in (A,Bp,C)])
     print(last_msg(A).text[:300]); print(buttons(last_msg(A)))
     # menus
-    for d in ['m:status','m:inv','m:item:potion','m:shop','m:shopitem:potion','m:buy:potion:5','m:inn','m:inn:ok','m:travel','m:travel:kaipo','m:rank','m:dungeons','m:dg:mist_cave','m:dg:sealed_cave','m:party','m:main']:
+    for d in ['m:status','m:inv','m:item:potion','m:shop','m:shopitem:potion','m:buy:potion:5','m:inn','m:inn:ok','m:travel','m:travel:areal','m:rank','m:dungeons','m:dg:mist_cave','m:dg:sealed_cave','m:party','m:main']:
         q=await click(A,d)
-    print('after menus potion qty', bot.db.qty(A,'potion'), 'gil', bot.db.get_player(A)['gil'], 'ans', LAST_ANS.get(A))
+    print('after menus potion qty', bot.db.qty(A,'potion'), 'gold', bot.db.get_player(A)['gold'], 'ans', LAST_ANS.get(A))
     # hunting loop solo
     results={}
     for i in range(25):
@@ -72,11 +72,11 @@ async def main():
         await click(A,'m:hunt')
         st=await autobattle([A])
         results[st]=results.get(st,0)+1
-    p=bot.db.get_player(A); print('hunts',results,'Cecil lvl',p['level'],'gil',p['gil'],'kills',p['kills'],'inv',bot.db.inventory(A))
+    p=bot.db.get_player(A); print('hunts',results,'Bruno lvl',p['level'],'gold',p['gold'],'kills',p['kills'],'inv',bot.db.inventory(A))
     print('--- last hunt message ---\n', last_msg(A).text[-500:])
     # equip & sell
     await click(A,'m:shop'); await click(A,'m:buy:bronze_armor:1'); await click(A,'m:equip:bronze_armor'); print('armor now', bot.db.get_player(A)['armor'], bot.db.inventory(A))
-    await click(A,'m:sell:iron_armor'); print('after sell gil', bot.db.get_player(A)['gil'])
+    await click(A,'m:sell:iron_armor'); print('after sell gold', bot.db.get_player(A)['gold'])
     await click(A,'m:equip:iron_armor'); print('equip missing ans:', LAST_ANS[A])
     # level others
     for uid in (Bp,C):
@@ -92,7 +92,7 @@ async def main():
     await click(A,'m:party'); print(last_msg(A).text)
     for uid in (A,Bp,C):
         await click(uid,'m:inn:ok'); 
-        p=bot.db.get_player(uid); p['town']='baron'; bot.db.save_player(p)
+        p=bot.db.get_player(uid); p['town']='valdoria'; bot.db.save_player(p)
     # non-leader tries
     await click(Bp,'m:dgo:mist_cave:party'); print('non-leader:', LAST_ANS[Bp])
     await click(A,'m:dg:mist_cave'); print(buttons(last_msg(A)))

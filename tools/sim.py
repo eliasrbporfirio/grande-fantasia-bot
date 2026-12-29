@@ -35,7 +35,7 @@ def ai(b,f,inv):
     if f['hp']<f['max_hp']*0.35 and inv.has(f['uid'],'potion'): return {'type':'item','id':'potion','target':f['uid']}
     dmg=[x for x in abil if ABILITIES[x]['kind'] in('magic','phys') and ABILITIES[x]['mp']<=f['mp'] and not ABILITIES[x].get('hp_cost')]
     if dmg and f['mp']>f['max_mp']*0.2: return {'type':'ability','id':dmg[-1],'target':0}
-    if f['cls']=='dragoon': return {'type':'ability','id':'jump','target':0}
+    if f['cls']=='dragon_knight': return {'type':'ability','id':'jump','target':0}
     return {'type':'attack','target':0}
 
 def fight(players, enemies, inv, hp_scale=1, atk_scale=1):

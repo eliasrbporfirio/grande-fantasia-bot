@@ -27,7 +27,7 @@ def make_enemy(mid, hp_scale=1.0, atk_scale=1.0):
         "mdef": 2 + 0.8 * L,
         "agi": m["agi"] or (5 + L),
         "xp": int((3 + 3 * L ** 1.4) * m["xp_m"]),
-        "gil": int((3 + 3 * L) * m["gil_m"]),
+        "gold": int((3 + 3 * L) * m["gold_m"]),
         "weak": m["weak"], "undead": m["undead"], "specials": m["specials"], "drops": m["drops"],
         "boss": m["boss"],
     }
@@ -348,9 +348,9 @@ class Battle:
         elif eff == "revive":
             if t["hp"] <= 0:
                 t["hp"] = max(1, int(t["max_hp"] * it["pct"]))
-                L.append(f"🪶 {f['name']} usou Phoenix Down — {t['name']} revive!")
+                L.append(f"🪶 {f['name']} usou Pena de Fênix — {t['name']} revive!")
             else:
-                L.append(f"🪶 {f['name']} usou Phoenix Down! E não teve efeito.")
+                L.append(f"🪶 {f['name']} usou Pena de Fênix! E não teve efeito.")
 
     def _targetable(self):
         return [p for p in self.alive_players() if "hide" not in p["flags"] and "jump" not in p["flags"]]
@@ -410,10 +410,10 @@ class Battle:
     def rewards(self):
         beaten = self.fallen + self.enemies
         xp = sum(e["xp"] for e in beaten)
-        gil = sum(e["gil"] for e in beaten)
+        gold = sum(e["gold"] for e in beaten)
         drops = []
         for e in beaten:
             for item, ch in e["drops"]:
                 if random.random() < ch:
                     drops.append(item)
-        return xp, gil, drops
+        return xp, gold, drops

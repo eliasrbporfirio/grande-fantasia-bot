@@ -22,7 +22,7 @@ from telegram.ext import (Application, CallbackQueryHandler, CommandHandler, Con
 
 from game import player as P
 from game.combat import Battle, fighter_from_player
-from game.data import (DUNGEON_ATK_MULT, DUNGEON_HP_MULT, ABILITIES, CLASSES, DEATH_GIL_LOSS, DUNGEONS, ITEMS, MONSTERS, PARTY_HP_PER_EXTRA,
+from game.data import (DUNGEON_ATK_MULT, DUNGEON_HP_MULT, ABILITIES, CLASSES, DEATH_GOLD_LOSS, DUNGEONS, ITEMS, MONSTERS, PARTY_HP_PER_EXTRA,
                        PARTY_MAX, ROUND_TIMEOUT, SOLO_DUNGEON_MULT, SOLO_DUNGEON_XP_BONUS, TOWN_ORDER, TOWNS)
 from game.db import DB
 
@@ -117,10 +117,9 @@ IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
 MONSTERS_DIR = os.path.join(IMAGES_DIR, "monsters")
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp")
 TOWN_ALIASES = {"dwarven_castle": ["Dwarven Castle", "Castelo dos Anoes", "Castelo Anao"],
-                "cave_eblan": ["Cave of Eblan", "Caverna de Eblan", "Eblan"],
-                "mythril": ["Mithril"], "feymarch": ["Feymarch", "Terra dos Eidolons"]}
-DUNGEON_ALIASES = {"mist_cave": "Mist Cave", "antlion_den": "Antlion's Den", "mt_ordeals": "Mt Ordeals",
-                   "tower_of_zot": "Tower of Zot", "sealed_cave": "Sealed Cave"}
+                "shadow_cave": ["Shadow Cave", "Caverna das Sombras"]}
+DUNGEON_ALIASES = {"mist_cave": "Mist Cave", "antlion_den": "Antlion's Den", "mt_trials": "Mt Trials",
+                   "storm_tower": "Storm Tower", "sealed_cave": "Sealed Cave"}
 IMAGES: dict[str, str] = {}     # key -> file path. Keys: "<town id>", "mon:<monster id>", "victory", "defeat"
 FILE_IDS: dict[str, str] = {}   # key -> Telegram file_id, so each picture is uploaded only once
 FILE_ID_CACHE = os.path.join(IMAGES_DIR, ".telegram_cache.json")
@@ -379,11 +378,11 @@ def main_menu(p):
     t = TOWNS[p["town"]]
     hp_line = f"❤️ {p['hp']}/{s['max_hp']} {bar(p['hp'], s['max_hp'])}"
     if p["hp"] <= 0:
-        hp_line += "  <b>KO</b> — rest at the inn or use a Phoenix Down"
+        hp_line += "  <b>KO</b> — rest at the inn or use a Pena de Fênix"
     text = (f"🏘️ <b>{t['name']}</b>\n"
             f"<b>{esc(p['name'])}</b> — {cls_name(p['cls'])} · Lv {p['level']}\n"
             f"{hp_line}\n"
-            f"🔷 {p['mp']}/{s['max_mp']}   💰 {p['gil']} gil\n"
+            f"🔷 {p['mp']}/{s['max_mp']}   💰 {p['gold']} moedas\n"
             f"⭐ XP {p['xp']}/{P.xp_to_next(p['level'])}")
     b = battle_of(p["user_id"])
     if b:
@@ -394,7 +393,7 @@ def main_menu(p):
         return text, KB(rows)
     rows = [[B(f"⚔️ Caçar · {t['hunt']['name']}", callback_data="m:hunt")],
             [B("🏰 Masmorras", callback_data="m:dungeons"), B("🗺️ Viajar", callback_data="m:travel")],
-            [B(f"🏨 Hotel · {t['inn']} gil", callback_data="m:inn"), B("🛒 Compras", callback_data="m:shop")],
+            [B(f"🏨 Hotel · {t['inn']} moedas", callback_data="m:inn"), B("🛒 Compras", callback_data="m:shop")],
             [B("🎒 Inventário", callback_data="m:inv"), B("👤 Perfil", callback_data="m:status")],
             [B("👥 Grupo", callback_data="m:party"), B("🏆 Ranking", callback_data="m:rank")]]
     return text, KB(rows)
@@ -422,7 +421,7 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     ctx.user_data["await"] = "name"
     ctx.user_data["new_slot"] = 1
     await update.message.reply_text(
-        "⚔️ <b>MEME FANTASIA</b> ⚔️\n\n🌙 <b>Os cacetinhos voadores retornam a Baron…</b>\n\n"
+        "⚔️ <b>GRANDE FANTASIA</b> ⚔️\n\n🌙 <b>Os cacetinhos voadores retornam a Valdória…</b>\n\n"
         "Um novo herói é chamado. Diga o nome de vossa desgracença, aventureiro?\n<i>(2–20 letters/numbers)</i>", parse_mode=H)
 
 
@@ -496,10 +495,10 @@ async def on_class_cb(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         db.create_player(u.id, q.message.chat.id, u.username, name, cid, s["max_hp"], s["max_mp"],
                          start["weapon"], start["armor"], slot)
         db.add_item(u.id, "potion", 3)
-        db.add_item(u.id, "phoenix_down", 1)
+        db.add_item(u.id, "phoenix_feather", 1)
         p = db.get_player(u.id)
-        await show_main(q, p, f"✨ <b>{esc(name)} E então {c['name']}</b> chegou em Baron com suas 200 gil, "
-                              f"3 Poção e uma Phoenix Down. Mas que liso, hein? \n\n")
+        await show_main(q, p, f"✨ <b>{esc(name)} E então {c['name']}</b> chegou em Valdória com suas 200 moedas, "
+                              f"3 Poção e uma Pena de Fênix. Mas que liso, hein? \n\n")
 
 
 # ============================================================ commands
@@ -522,7 +521,7 @@ async def cmd_help(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         "⚔️ <b>Grande Meme Fantasia</b>\n\n<b>Commands</b>\n"
         "/start – crie o seu herói\n/menu – abra o menu do jogo\n"
         "/join CODE – junte-se a um grupo\n/p text – envie uma mensagem para sua party\n/help – por favor me ajuda\n\n"
-        "<b>How to play</b>\nHunt around each town for XP, gil and items. Rest at the inn. "
+        "<b>How to play</b>\nHunt around each town for XP, coins and items. Rest at the inn. "
         "Buy gear in shops. Travel to new towns as you level up. Clear the 5 dungeons solo (harder) "
         f"or in a party of up to {PARTY_MAX}.", parse_mode=H)
 
@@ -645,7 +644,7 @@ def slots_screen(uid, note=""):
         rows.append([B("⬅️ Perfil", callback_data="m:status")])
     text = (f"{note}🔄 <b>Seus personagens</b> ({len(slots)}/{MAX_SLOTS})\n\n"
             "Toque em um personagem para jogar com ele, ou em um slot vazio para criar um novo. "
-            "Cada personagem guarda seu próprio nível, itens e gil.")
+            "Cada personagem guarda seu próprio nível, itens e moedas.")
     return text, KB(rows)
 
 
@@ -695,7 +694,7 @@ async def on_slot_cb(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         await q.answer()
         ctx.user_data["await"] = "delete"
         await safe_edit(q, f"🗑️ <b>Excluir {esc(p['name'])}?</b>\n\n"
-                           f"{cls_name(p['cls'])} Lv {p['level']} · {p['gil']} gil · todos os itens.\n"
+                           f"{cls_name(p['cls'])} Lv {p['level']} · {p['gold']} moedas · todos os itens.\n"
                            "⚠️ Isso <b>não pode ser desfeito</b>.\n\n"
                            "Para confirmar, <b>digite</b> a palavra <code>delete</code> e envie.",
                         KB([[B("❌ Cancelar", callback_data="s:delcancel")]]))
@@ -764,7 +763,7 @@ async def m_item(q, ctx, p, iid):
     if it["type"] in ("weapon", "armor"):
         if P.can_equip(p["cls"], iid):
             rows.append([B("🛡️ Equipamento", callback_data=f"m:equip:{iid}")])
-    rows.append([B(f"💰 Vende-se por {it['price'] // 2} gil", callback_data=f"m:sell:{iid}")])
+    rows.append([B(f"💰 Vende-se por {it['price'] // 2} moedas", callback_data=f"m:sell:{iid}")])
     rows.append([B("⬅️ Inventário", callback_data="m:inv")])
     extra = ""
     if it["type"] in ("weapon", "armor"):
@@ -780,7 +779,7 @@ async def m_use(q, ctx, p, iid):
     s = P.stats(p)
     eff = it["effect"]
     if p["hp"] <= 0 and eff != "revive":
-        await q.answer("Você está desmaiado! Use uma Phoenix Down ou vai descansar no hotel.", show_alert=True)
+        await q.answer("Você está desmaiado! Use uma Pena de Fênix ou vai descansar no hotel.", show_alert=True)
         return
     if eff == "revive" and p["hp"] > 0:
         await q.answer("Mas você não está desmaiado.", show_alert=True)
@@ -832,9 +831,9 @@ async def m_sell(q, ctx, p, iid):
         await q.answer("Você não tem isso.", show_alert=True)
         return
     price = ITEMS[iid]["price"] // 2
-    p["gil"] += price
+    p["gold"] += price
     db.save_player(p)
-    await q.answer(f"Vendeu por {price} gil. Ta ricão!")
+    await q.answer(f"Vendeu por {price} moedas. Ta ricão!")
     await m_item(q, ctx, p, iid) if db.qty(p["user_id"], iid) else await m_inv(q, ctx, p)
 
 
@@ -847,18 +846,18 @@ async def m_inn(q, ctx, p, confirm=None):
     s = P.stats(p)
     if confirm != "ok":
         await q.answer()
-        text = (f"🏨 <b>Hotel {t['name']}</b>\n\n“Bem vindo, chuchuzinho! Pra descansar aqui, uma noite custa <b>{t['inn']} gil</b>.”\n\n"
-                f"❤️ {p['hp']}/{s['max_hp']}  🔷 {p['mp']}/{s['max_mp']}  💰 {p['gil']} gil")
-        await safe_edit(q, text, KB([[B(f"🛏️ Descansar por ({t['inn']} gil)", callback_data="m:inn:ok")], BACK]))
+        text = (f"🏨 <b>Hotel {t['name']}</b>\n\n“Bem vindo, chuchuzinho! Pra descansar aqui, uma noite custa <b>{t['inn']} moedas</b>.”\n\n"
+                f"❤️ {p['hp']}/{s['max_hp']}  🔷 {p['mp']}/{s['max_mp']}  💰 {p['gold']} moedas")
+        await safe_edit(q, text, KB([[B(f"🛏️ Descansar por ({t['inn']} moedas)", callback_data="m:inn:ok")], BACK]))
         return
-    if p["gil"] < t["inn"]:
+    if p["gold"] < t["inn"]:
         # never soft-lock a broke hero: a free night in the stable restores half
         p["hp"] = max(p["hp"], s["max_hp"] // 2)
         p["mp"] = max(p["mp"], s["max_mp"] // 2)
         db.save_player(p)
         await q.answer("“Ta liso? Ta bom, eu vou te ajudar. Você pode dormir com o Luva de Pedreiro de graça.” HP/MP restored to half.", show_alert=True)
     else:
-        p["gil"] -= t["inn"]
+        p["gold"] -= t["inn"]
         p["hp"], p["mp"] = s["max_hp"], s["max_mp"]
         db.save_player(p)
         await q.answer("🎶 Que sono do djabo!! HP e MP restaurados!", show_alert=True)
@@ -875,19 +874,19 @@ async def m_shop(q, ctx, p):
         mark = ""
         if it["type"] in ("weapon", "armor"):
             mark = " ✅" if P.can_equip(p["cls"], iid) else " ✖️"
-        rows.append([B(f"{it['name']} — {it['price']} gil{mark}", callback_data=f"m:shopitem:{iid}")])
+        rows.append([B(f"{it['name']} — {it['price']} moedas{mark}", callback_data=f"m:shopitem:{iid}")])
     rows.append(BACK)
-    await safe_edit(q, f"🛒 <b>{t['name']} Shop</b>\n💰 Você tem {p['gil']} gil\n✅ = sua classe pode equipar",
+    await safe_edit(q, f"🛒 <b>{t['name']} Shop</b>\n💰 Você tem {p['gold']} moedas\n✅ = sua classe pode equipar",
                     KB(rows))
 
 
 async def m_shopitem(q, ctx, p, iid):
     await q.answer()
     it = ITEMS[iid]
-    text = f"<b>{it['name']}</b> — {it['price']} gil\n{item_desc(iid)}"
+    text = f"<b>{it['name']}</b> — {it['price']} moedas\n{item_desc(iid)}"
     if it["type"] in ("weapon", "armor"):
         text += f"\nQuem pode usar: {users_for(it['type'], it['cat'])}"
-    text += f"\n\nVocê tem: {db.qty(p['user_id'], iid)} · 💰 {p['gil']} gil"
+    text += f"\n\nVocê tem: {db.qty(p['user_id'], iid)} · 💰 {p['gold']} moedas"
     buy = [B("Comprar ×1", callback_data=f"m:buy:{iid}:1")]
     if it["type"] == "consumable":
         buy += [B("×5", callback_data=f"m:buy:{iid}:5"), B("×10", callback_data=f"m:buy:{iid}:10")]
@@ -900,10 +899,10 @@ async def m_buy(q, ctx, p, iid, n):
         await q.answer("Não é vendido aqui.", show_alert=True)
         return
     cost = ITEMS[iid]["price"] * n
-    if p["gil"] < cost:
-        await q.answer(f"Não tem gil suficiente ({cost} necessário).", show_alert=True)
+    if p["gold"] < cost:
+        await q.answer(f"Não tem moedas suficientes ({cost} necessário).", show_alert=True)
         return
-    p["gil"] -= cost
+    p["gold"] -= cost
     db.save_player(p)
     db.add_item(p["user_id"], iid, n)
     await q.answer(f"Bought {n}× {ITEMS[iid]['name']}!")
@@ -1062,7 +1061,7 @@ async def m_dgo(q, ctx, p, did, mode):
         if m["town"] != d["town"]:
             problems.append(f"{m['name']} não está em {TOWNS[d['town']]['name']}")
         if m["hp"] <= 0:
-            problems.append(f"{m['name']} está desmaiado! Use uma Phoenix Down ou vá descansar no hotel.")
+            problems.append(f"{m['name']} está desmaiado! Use uma Pena de Fênix ou vá descansar no hotel.")
         if battle_of(m["user_id"]):
             problems.append(f"{m['name']} está em outra batalha")
         if m["level"] < d["min_level"]:
@@ -1090,7 +1089,7 @@ async def m_hunt(q, ctx, p):
         await q.answer("Você já está em uma batalha.", show_alert=True)
         return
     if p["hp"] <= 0:
-        await q.answer("Você está desmaiado! Descanse no hotel ou use uma Phoenix Down.", show_alert=True)
+        await q.answer("Você está desmaiado! Descanse no hotel ou use uma Pena de Fênix.", show_alert=True)
         return
     zone = TOWNS[p["town"]]["hunt"]
     b = new_battle("hunt", [p], [random.choice(zone["monsters"])], uid)   # one monster at a time
@@ -1308,7 +1307,7 @@ async def resolve_and_push(ctx, b):
 
 
 async def on_victory(ctx, b):
-    xp, gil, _ = b.rewards()
+    xp, gold, _ = b.rewards()
     if b.kind == "dungeon" and b.solo:
         xp = int(xp * SOLO_DUNGEON_XP_BONUS)
     d = DUNGEONS.get(b.dungeon) if b.dungeon else None
@@ -1316,8 +1315,8 @@ async def on_victory(ctx, b):
     reward_lines = {}
     for uid, f in b.players.items():
         p = db.get_player(uid)
-        out = [f"💰 +{gil} gil"]
-        p["gil"] += gil
+        out = [f"💰 +{gold} moedas"]
+        p["gold"] += gold
         p["kills"] += len(b.fallen) + len(b.enemies)
         if f["hp"] > 0:            # only standing members earn XP
             ups = P.gain_xp(p, xp)
@@ -1367,13 +1366,13 @@ async def on_defeat(ctx, b):
     end_battle(b)
     for uid in b.players:
         p = db.get_player(uid)
-        lost = int(p["gil"] * DEATH_GIL_LOSS)
-        p["gil"] -= lost
+        lost = int(p["gold"] * DEATH_GOLD_LOSS)
+        p["gold"] -= lost
         p["hp"] = 1
         db.save_player(p)
         text, _ = render_battle(b, uid)
         text += (f"\n\n☠️ Você foi arrastado por um aventureiro e está em {TOWNS[p['town']]['name']} com 1 HP. "
-                 f"Seu bolso furou e você perdeu {lost} gil enquanto fugia.")
+                 f"Seu bolso furou e você perdeu {lost} moedas enquanto fugia.")
         await edit_or_send(ctx, uid, msgs.get(uid), text, KB([[B("🏘️ Cidade", callback_data="m:main")]]),
                            image="defeat")
 
